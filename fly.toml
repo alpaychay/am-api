@@ -1,22 +1,28 @@
-app = "alight-template-api"   # ganti dengan nama unik milikmu
-primary_region = "sin"
+# fly.toml app configuration file generated for am-api on 2026-12-20T23:14:42Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
 
+app = 'am-api'
+primary_region = 'sin'
+
+[build]
 [env]
-  PORT = "8080"
-  DATA_DIR = "/data"
+  DATA_DIR = '/data'
+  PORT = '8080'
+
+[[mounts]]
+  source = 'template_data'
+  destination = '/data'
 
 [http_service]
-  internal_port = 8080
+  internal_port = 3000
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
 
-[mounts]
-  source = "template_data"
-  destination = "/data"
-
 [[vm]]
-  memory = "1gb"
-  cpu_kind = "shared"
+  memory = '512mb'
+  cpu_kind = 'shared'
   cpus = 1

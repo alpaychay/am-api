@@ -7,10 +7,7 @@ const crypto = require("crypto");
 const { probe, renderVideo } = require("./render");
 
 const API_KEY = process.env.API_KEY;
-if (!API_KEY) {
-  console.error("Set environment variable API_KEY dulu.");
-  process.exit(1);
-}
+if (!API_KEY) console.warn("API_KEY tidak diset: semua endpoint terbuka untuk umum.");
 
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, "data");
 const TPL_DIR = path.join(DATA_DIR, "templates");
@@ -25,12 +22,13 @@ const app = express();
 app.set("trust proxy", true);
 app.use(express.json());
 
-// Auth: header x-api-key atau ?key=
-app.use((req, res, next) => {
+// Auth opsional: hanya dipakai untuk endpoint admin (daftar/hapus template) kalau API_KEY diset.
+function adminOnly(req, res, next) {
+  if (!API_KEY) return next();
   if ((req.headers["x-api-key"] || req.query.key) !== API_KEY)
-    return res.status(401).json({ success: false, error: "API key salah/tidak ada" });
+    return res.status(401).json({ success: false, error: "Endpoint ini butuh API key" });
   next();
-});
+}
 
 const bad = (res, msg, code = 400) => res.status(code).json({ success: false, error: msg });
 
@@ -154,7 +152,7 @@ app.get("/api/template/video", (req, res) => {
 });
 
 // Daftarkan template (admin): video hasil export + posisi slot foto
-app.post("/api/templates", upload.single("video"), async (req, res) => {
+app.post("/api/templates", adminOnly, upload.single("video"), async (req, res) => {
   const tmp = req.file && req.file.path;
   try {
     const link = parseLink(req.body.link);
@@ -197,7 +195,7 @@ app.get("/api/templates", (req, res) => {
   res.json({ success: true, items });
 });
 
-app.delete("/api/templates", (req, res) => {
+app.delete("/api/templates", adminOnly, (req, res) => {
   const link = parseLink(req.query.url);
   if (!link) return bad(res, "Parameter 'url' tidak valid");
   fs.rmSync(tplDir(link.project), { recursive: true, force: true });

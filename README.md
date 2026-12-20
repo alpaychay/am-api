@@ -1,6 +1,6 @@
 # Alight Motion Template API (video preview + ganti foto)
 
-Semua request wajib `x-api-key: <API_KEY>` atau `?key=<API_KEY>`.
+Tanpa API key semua endpoint terbuka. Kalau secret API_KEY diset, hanya POST/DELETE /api/templates yang butuh key (x-api-key atau ?key=).
 
 ## 1. Daftarkan template (sekali per template)
 Export template dari Alight Motion jadi MP4 (pakai foto contoh). Tentukan posisi foto

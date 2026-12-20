@@ -22,6 +22,17 @@ const app = express();
 app.set("trust proxy", true);
 app.use(express.json());
 
+// CORS terbuka supaya bisa dipanggil dari website lain
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "x-api-key, content-type");
+  res.setHeader("Access-Control-Allow-Methods", "GET,POST,DELETE,OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+// Website tes di "/"
+app.use(express.static(path.join(__dirname, "public")));
+
 // Auth opsional: hanya dipakai untuk endpoint admin (daftar/hapus template) kalau API_KEY diset.
 function adminOnly(req, res, next) {
   if (!API_KEY) return next();
@@ -103,7 +114,7 @@ function queue(fn) {
 }
 
 // ---------- Endpoint ----------
-app.get("/", (req, res) => {
+app.get("/api", (req, res) => {
   res.json({
     endpoints: {
       info: "GET /api/template?url=<link alight>",
